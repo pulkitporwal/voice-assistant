@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Voice Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+<body>
+    <main class="container">
+        <!-- Title -->
+        <h1>AI Conversational Assistant</h1>
+
+        <!-- Resource Utilization -->
+        <div class="stats-panel">
+            <div class="stat">
+                <span>CPU</span>
+                <div class="bar"><div id="cpu-bar"></div></div>
+            </div>
+            <div class="stat">
+                <span>RAM</span>
+                <div class="bar"><div id="ram-bar"></div></div>
+            </div>
+        </div>
+
+        <!-- Mic Button (center) -->
+        <div class="mic-container" id="record-btn">
+            <div class="mic-ring"></div>
+            <div class="mic-core"></div>
+        </div>
+
+        <!-- Speaking Animation
+        <div class="speaking-animation" id="speaking-animation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div> -->
+
+        <!-- Notifications -->
+        <div class="notifications" id="notifications">
+            <p>Ready to listen...</p>
+        </div>
+
+        <!-- Command Input -->
+        <!-- <input type="text" id="command-input" placeholder="Type your command here..." /> -->
+    </main>
+</body>
+</html>
