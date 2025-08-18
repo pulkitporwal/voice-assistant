@@ -3,3 +3,5 @@ requests
 python-dotenv
 assemblyai
 groq
+flask-sock
+simple-websocket

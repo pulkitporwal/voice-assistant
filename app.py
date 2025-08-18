@@ -2,6 +2,9 @@ from flask import Flask, render_template, request, jsonify
 import requests
 import os
 from dotenv import load_dotenv
+from uuid import uuid4
+from datetime import datetime
+import json
 
 from services.stt import transcribe_audio_file
 from services.tts import generateAudio
@@ -150,6 +153,56 @@ def websocket(ws):
         ws.send(f"Echo: {data}") 
 
 
+
+@sock.route('/ws/audio')
+def ws_audio(ws):
+    file_handle = None
+    save_path = None
+    try:
+        while True:
+            msg = ws.receive()
+            if msg is None:
+                break
+
+            if isinstance(msg, str):
+                try:
+                    payload = json.loads(msg)
+                except json.JSONDecodeError:
+                    ws.send("Invalid control message (not JSON)")
+                    continue
+
+                event = payload.get("event")
+                if event == "start":
+                    filename = payload.get("filename") or f"{datetime.now().strftime('%Y%m%d-%H%M%S')}-{uuid4().hex}.mp4"
+                    save_path = os.path.join(UPLOAD_FOLDER, filename)
+                    file_handle = open(save_path, "wb")
+                    ws.send(json.dumps({"status": "recording", "file": filename}))
+                elif event == "stop":
+                    break
+                else:
+                    ws.send(json.dumps({"status": "ignored", "reason": "unknown event"}))
+                continue
+
+            if isinstance(msg, (bytes, bytearray)):
+                if file_handle is None:
+                    fallback_name = f"{datetime.now().strftime('%Y%m%d-%H%M%S')}-{uuid4().hex}.webm"
+                    save_path = os.path.join(UPLOAD_FOLDER, fallback_name)
+                    file_handle = open(save_path, "wb")
+                file_handle.write(msg)
+                continue
+
+        if file_handle:
+            file_handle.flush()
+            file_handle.close()
+        if save_path:
+            ws.send(json.dumps({"status": "saved", "path": save_path}))
+    except Exception as e:
+        try:
+            ws.send(json.dumps({"status": "error", "error": str(e)}))
+        except Exception:
+            pass
+        if file_handle:
+            file_handle.close()
 
 if __name__ == "__main__":
     app.run(debug=True)
