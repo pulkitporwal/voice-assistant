@@ -97,11 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const response = await fetch("http://127.0.0.1:5000/generate", {
                     method: "POST",
-                    headers: {
-                        "api-key": "ap2_138598dc-e5e7-42e2-83ab-c957c93e37d0",
-                        "Authorization": `Bearer ap2_138598dc-e5e7-42e2-83ab-c957c93e37d0`,
-                        "Content-Type": "application/json"
-                    },
+                   
                     body: JSON.stringify({
                         "text": commandInput.value,
                         "voiceId": "en-US-natalie",
