@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, jsonify
+from flask_sock import Sock
 import requests
 import os
 from dotenv import load_dotenv
@@ -9,6 +10,7 @@ from groq import Groq
 load_dotenv()
 
 app = Flask(__name__)
+sock = Sock(app)
 MURF_API_KEY = os.getenv("MURF_API_KEY")
 aai.settings.api_key = os.getenv("ASSEMBLY_API_KEY")
 MURF_TTS_API_END_POINT = 'https://api.murf.ai/v1/speech/generate'
@@ -284,7 +286,13 @@ def agent_chat(session_id):
     except requests.exceptions.RequestException as e:
         return jsonify({"error": str(e)}), 500
     
-
+@sock.route('/ws')
+def websocket(ws):
+    while True:
+        data = ws.receive()
+        if data is None:  
+            break
+        ws.send(f"Echo: {data}") 
 
 if __name__ == "__main__":
     app.run(debug=True)
